@@ -8,8 +8,11 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
-      - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v2
+      - name: Setup .NET 5
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '5.0.x'
+
       - name: Restore NuGet packages
         run: msbuild ParkingSensorApp/ParkingSensorApp.csproj /t:Restore /p:UseUapTargeting=true
       - name: Create temporary certificate
@@ -19,7 +22,7 @@ jobs:
           Export-PfxCertificate -Cert $cert -FilePath $PWD\\ParkingSensorApp_TemporaryKey.pfx -Password $pwd
       - name: Build and package
         run: |
-          msbuild ParkingSensorApp/ParkingSensorApp.csproj /t:Publish /p:Configuration=Release /p:Platform=AnyCPU /p:AppxBundle=Never /p:UapAppxPackageBuildMode=StoreUpload /p:AppxPackageDir=AppPackages/ /p:AppxPackageSigningEnabled=true /p:PackageCertificateKeyFile=ParkingSensorApp_TemporaryKey.pfx /p:PackageCertificatePassword=ci /p:UseUapTargeting=true
+          dotnet msbuild ParkingSensorApp/ParkingSensorApp.csproj /t:Publish /p:Configuration=Release /p:Platform=AnyCPU /p:AppxBundle=Never /p:UapAppxPackageBuildMode=StoreUpload /p:AppxPackageDir=AppPackages/ /p:AppxPackageSigningEnabled=true /p:PackageCertificateKeyFile=ParkingSensorApp_TemporaryKey.pfx /p:PackageCertificatePassword=ci /p:UseUapTargeting=true
       - name: Find MSIX
         id: find
         run: |

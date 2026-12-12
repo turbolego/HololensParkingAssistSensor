@@ -14,7 +14,7 @@ jobs:
           dotnet-version: '5.0.x'
 
       - name: Restore NuGet packages
-        run: msbuild ParkingSensorApp/ParkingSensorApp.csproj /t:Restore /p:UseUapTargeting=true
+        run: dotnet msbuild ParkingSensorApp/ParkingSensorApp.csproj /t:Restore /p:UseUapTargeting=true
       - name: Create temporary certificate
         run: |
           $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=Kveita" -KeyUsage DigitalSignature -FriendlyName "ParkingSensorApp" -CertStoreLocation "Cert:\CurrentUser\My" -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3','2.5.29.19={text}')

@@ -19,7 +19,7 @@ jobs:
           Export-PfxCertificate -Cert $cert -FilePath $PWD\\ParkingSensorApp_TemporaryKey.pfx -Password $pwd
       - name: Build and package
         run: |
-          msbuild ParkingSensorApp/ParkingSensorApp.csproj /t:Publish /p:Configuration=Release /p:Platform=AnyCPU /p:AppxBundle=Never /p:UapAppxPackageBuildMode=StoreUpload /p:AppxPackageDir=AppPackages/ /p:AppxPackageSigningEnabled=true /p:PackageCertificateKeyFile=ParkingSensorApp_TemporaryKey.pfx /p:PackageCertificatePassword=ci
+          msbuild ParkingSensorApp/ParkingSensorApp.csproj /t:Publish /p:Configuration=Release /p:Platform=AnyCPU /p:AppxBundle=Never /p:UapAppxPackageBuildMode=StoreUpload /p:AppxPackageDir=AppPackages/ /p:AppxPackageSigningEnabled=true /p:PackageCertificateKeyFile=ParkingSensorApp_TemporaryKey.pfx /p:PackageCertificatePassword=ci /p:UseUapTargeting=true
       - name: Find MSIX
         id: find
         run: |

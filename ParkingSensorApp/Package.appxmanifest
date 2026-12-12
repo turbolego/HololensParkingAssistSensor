@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+    xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+    xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+    xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+    Ign:Ignorable="uap rescap">
+  <Identity Name="Kveita.ParkingSensorApp" Publisher="CN=Kveita" Version="1.0.0.0" />
+  <Properties>
+    <DisplayName>Parking Sensor</DisplayName>
+    <PublisherDisplayName>Kveita</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.17763.0" MaxVersionTest10.0.99999.99999" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+  <Applications>
+    <Application Id="App" Executable="$targetnametoken$" EntryPoint="ParkingSensorApp.App">
+      <uap:VisualElements DisplayName="Parking Sensor" Square150x150Logo="Assets\Square150x150Logo.png" Description="Parking sensor demo for HoloLens 1" BackgroundColor="transparent" />
+    </Application>
+  </Applications>
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <rescap:Capability Name="spatialPerception" />
+  </Capabilities>
+</Package>

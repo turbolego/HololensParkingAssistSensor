@@ -85,7 +85,9 @@
       <SubType>Designer</SubType>
     </AppxManifest>
     <None Include="rd.xml" />
-    <None Include="Assets\*.png" />
+    <Content Include="Assets\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <PropertyGroup Condition=" '$(VisualStudioVersion)' == '' or '$(VisualStudioVersion)' &lt; '14.0' ">
     <VisualStudioVersion>14.0</VisualStudioVersion>

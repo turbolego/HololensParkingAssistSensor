@@ -1,0 +1,37 @@
+name: Unit Tests
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: windows-2022
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Setup MSBuild
+      uses: microsoft/setup-msbuild@v3
+
+    - name: Setup VSTest
+      uses: darenm/Setup-VSTest@v1.2
+
+    - name: Restore NuGet packages
+      run: nuget restore ParkingSensorApp/ParkingSensorApp.sln
+
+    - name: Build solution
+      run: msbuild ParkingSensorApp/ParkingSensorApp.sln /t:Build /p:Configuration=Release
+
+    - name: Run unit tests
+      run: vstest.console.exe ParkingSensorApp/bin/Release/ParkingSensorApp.dll /TestAdapterPath:. /Logger:trx
+
+    - name: Upload test results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-results
+        path: TestResults/*.trx

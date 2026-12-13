@@ -6,12 +6,20 @@ on:
 jobs:
   build:
     runs-on: windows-2022
+    permissions:
+      contents: write
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v3
 
+      - name: NuGet restore
+        run: nuget restore ParkingSensorApp/ParkingSensorApp.csproj
+
+      # ── Install UWP build tools ──────────────────────────────────────
       - name: Install Windows 10 SDK 19041 and UWP MSBuild tools
         shell: powershell
         run: |
@@ -26,15 +34,11 @@ jobs:
             --installPath "$vsPath" `
             --add Microsoft.VisualStudio.Component.Windows10SDK.19041 `
             --add Microsoft.VisualStudio.ComponentGroup.UWP.MSBuild `
-            --add Microsoft.VisualStudio.Component.UWP.Xaml `
-            --add Microsoft.VisualStudio.ComponentGroup.UWP.Support `
             --quiet --norestart --force
           if ($LASTEXITCODE -notin @(0, 3010)) { exit $LASTEXITCODE }
 
-      - name: NuGet restore
-        run: nuget restore ParkingSensorApp/ParkingSensorApp.csproj
-
-      - name: Create temporary certificate
+      # ── Generate a temporary cert for building ───────────────────────
+      - name: Create build signing certificate
         shell: powershell
         run: |
           $cert = New-SelfSignedCertificate `
@@ -43,17 +47,29 @@ jobs:
             -KeyUsage DigitalSignature `
             -FriendlyName "ParkingSensorApp" `
             -CertStoreLocation "Cert:\CurrentUser\My" `
-            -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3','2.5.29.19={text}')
+            -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3","2.5.29.19={text}")
           $pwd = ConvertTo-SecureString -String "ci" -Force -AsPlainText
-          $dir = "$env:GITHUB_WORKSPACE"
-          if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force }
-          Export-PfxCertificate -Cert $cert -FilePath "$dir\ParkingSensorApp_TemporaryKey.pfx" -Password $pwd
+          Export-PfxCertificate -Cert $cert `
+            -FilePath "${{ github.workspace }}\ParkingSensorApp_TemporaryKey.pfx" `
+            -Password $pwd
 
-      - name: Build and package
-        shell: powershell
-        run: |
-          $msbuild = "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\MSBuild\Current\Bin\MSBuild.exe"
-          & $msbuild ParkingSensorApp/ParkingSensorApp.csproj /t:Publish /p:Configuration=Release /p:Platform=AnyCPU /p:AppxBundle=Never /p:UapAppxPackageBuildMode=StoreUpload /p:AppxPackageDir=AppPackages/ /p:AppxPackageSigningEnabled=true /p:PackageCertificateKeyFile="$env:GITHUB_WORKSPACE\ParkingSensorApp_TemporaryKey.pfx" /p:PackageCertificatePassword=ci /p:UseUapTargeting=true /p:TargetPlatformIdentifier=UAP /p:TargetPlatformVersion=10.0.19041.0
+      # ── Build Release .appx (HoloLens sideloadable) ─────────────────
+      - name: Build and package Release x86
+        run: >
+          msbuild ParkingSensorApp/ParkingSensorApp.csproj
+          /t:Publish
+          /p:Configuration=Release
+          /p:Platform=x86
+          /p:AppxBundle=Never
+          /p:AppxPackageDir=AppPackages\
+          /p:AppxPackageSigningEnabled=true
+          /p:PackageCertificateKeyFile=${{ github.workspace }}\ParkingSensorApp_TemporaryKey.pfx
+          /p:PackageCertificatePassword=ci
+          /p:PackageCertificateThumbprint=""
+
+      - name: Remove build certificate
+        if: always()
+        run: Remove-Item -Path "${{ github.workspace }}\ParkingSensorApp_TemporaryKey.pfx" -ErrorAction SilentlyContinue
 
       - name: Find MSIX
         id: find

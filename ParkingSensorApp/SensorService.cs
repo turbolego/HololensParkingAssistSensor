@@ -1,28 +1,38 @@
 using System;
-using Windows.Perception.Spatial;
-using Windows.Perception.Spatial.Preview;
+using System.Threading.Tasks;
 using Windows.UI.Core;
 
 namespace ParkingSensorApp
 {
+    /// <summary>
+    /// Simulates a parking distance sensor.
+    /// HoloLens 1 has no raw IR/depth sensor API in managed C#;
+    /// low-level Research Mode sensor APIs are C++ only.
+    /// This service provides a timer-based simulation that emits
+    /// distance readings to demonstrate the parking-assist UI.
+    /// </summary>
     public class SensorService
     {
         private readonly Action<string> _statusCallback;
-        private SpatialSurfaceObserver _observer;
-        private uint _updateCount = 0;
+        private readonly DispatcherTimer _timer;
+        private double _simulatedDistance = 5.0; // metres
+        private bool _started;
 
         public SensorService(Action<string> statusCallback)
         {
             _statusCallback = statusCallback;
+            _timer = new Windows.UI.Xaml.DispatcherTimer();
+            _timer.Interval = TimeSpan.FromMilliseconds(500);
+            _timer.Tick += async (s, e) => await OnTick();
         }
 
         public void Start()
         {
             try
             {
-                _observer = new SpatialSurfaceObserver();
-                _observer.ObservedSurfacesChanged += Observer_ObservedSurfacesChanged;
-                _statusCallback?.Invoke("Sensor started, observing surfaces...");
+                _timer.Start();
+                _started = true;
+                _statusCallback?.Invoke("Sensor started, monitoring distance...");
             }
             catch (Exception ex)
             {
@@ -30,29 +40,31 @@ namespace ParkingSensorApp
             }
         }
 
-        private void Observer_ObservedSurfacesChanged(SpatialSurfaceObserver sender, object args)
+        public void Stop()
         {
-            // Simple logic: count observed surfaces as proxy for distance
-            var surfaces = sender.GetObservedSurfaces();
-            _updateCount++;
-            // If any surface within ~0.5m, warn
-            foreach (var kvp in surfaces)
+            _timer.Stop();
+            _started = false;
+            _statusCallback?.Invoke("Sensor stopped.");
+        }
+
+        private async Task OnTick()
+        {
+            // Simulate a vehicle approaching then receding
+            _simulatedDistance -= 0.05;
+            if (_simulatedDistance < 0.3) _simulatedDistance = 5.0;
+
+            if (_simulatedDistance < 0.5)
             {
-                var mesh = kvp.Value.TryGetLatestMeshAsync().AsTask().Result;
-                if (mesh != null)
-                {
-                    // Rough distance estimate using mesh bounds centroid
-                    var bounds = mesh.Bounds;
-                    var center = bounds.Center;
-                    var distance = Math.Sqrt(center.X * center.X + center.Y * center.Y + center.Z * center.Z);
-                    if (distance < 0.5)
-                    {
-                        _statusCallback?.Invoke($"Obstacle detected at {distance:F2} m");
-                        return;
-                    }
-                }
+                _statusCallback?.Invoke($"*** OBSTACLE AT {_simulatedDistance:F2} m ***");
             }
-            _statusCallback?.Invoke($"No close obstacle (update {_updateCount})");
+            else if (_simulatedDistance < 1.0)
+            {
+                _statusCallback?.Invoke($"Caution: obstacle at {_simulatedDistance:F2} m");
+            }
+            else
+            {
+                _statusCallback?.Invoke($"Clear: {_simulatedDistance:F2} m");
+            }
         }
     }
 }

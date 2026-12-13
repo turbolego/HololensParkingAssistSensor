@@ -1,8 +1,6 @@
 using System;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml;
-using Windows.Perception.Spatial;
-using Windows.Perception.Spatial.Preview;
 
 namespace ParkingSensorApp
 {

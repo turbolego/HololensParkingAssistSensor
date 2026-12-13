@@ -99,7 +99,7 @@ jobs:
         uses: softprops/action-gh-release@v1
         if: startsWith(github.ref, 'refs/tags/')
         with:
-          files: ${{ steps.find.outputs.path }}
+          files: ${{ github.workspace }}\ParkingSensorApp.msix
           tag_name: ${{ github.ref_name }}
           name: Release ${{ github.ref_name }}
           body: |

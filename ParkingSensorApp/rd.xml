@@ -1,9 +1,9 @@
 <Directives xmlns="http://schemas.microsoft.com/netfx/2013/01/dotnetnative">
   <Application>
-    <Assembly Name="*" Dynamic="Required All" />
-    <Type Name="*" Dynamic="Required All" />
-    <TypeInstantiation Name="*" Dynamic="Required All" />
-    <MethodInstantiation Name="*" Dynamic="Required All" />
-    <Attribute Name="*" Dynamic="Required All" />
+    <Assembly Name="ParkingSensorApp" Dynamic="Required All" />
+    <Type Name="ParkingSensorApp.*" Dynamic="Required All" />
+    <TypeInstantiation Name="ParkingSensorApp.*" Dynamic="Required All" />
+    <MethodInstantiation Name="ParkingSensorApp.*" Dynamic="Required All" />
+    <Attribute Name="ParkingSensorApp.*" Dynamic="Required All" />
   </Application>
 </Directives>

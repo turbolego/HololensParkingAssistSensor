@@ -9,11 +9,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup .NET 5 SDK
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '5.0.100'
-          cache: true
+      - name: Install .NET 5 SDK via Chocolatey
+        run: |
+          choco install dotnet-5.0-sdk -y
+
 
       - name: Verify .NET SDK
         run: dotnet --info

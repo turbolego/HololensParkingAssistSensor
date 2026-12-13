@@ -85,11 +85,15 @@ jobs:
           }
           echo "path=$($msix.FullName)" >> $env:GITHUB_OUTPUT
 
+      - name: Copy msix to workspace root
+        shell: powershell
+        run: |
+          Copy-Item -Path "${{ steps.find.outputs.path }}" -Destination "${{ github.workspace }}\ParkingSensorApp.msix" -Force
       - name: Upload MSIX artifact
         uses: actions/upload-artifact@v4
         with:
           name: ParkingSensorApp-msix
-          path: ${{ steps.find.outputs.path }}
+          path: ${{ github.workspace }}\ParkingSensorApp.msix
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v1

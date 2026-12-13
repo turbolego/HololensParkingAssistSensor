@@ -26,6 +26,7 @@ jobs:
             --installPath "$vsPath" `
             --add Microsoft.VisualStudio.Component.Windows10SDK.19041 `
             --add Microsoft.VisualStudio.ComponentGroup.UWP.MSBuild `
+            --add Microsoft.Net.Component.5.0.SDK `
             --quiet --norestart --force
           if ($LASTEXITCODE -notin @(0, 3010)) { exit $LASTEXITCODE }
 

@@ -71,12 +71,18 @@ jobs:
         if: always()
         run: Remove-Item -Path "${{ github.workspace }}\ParkingSensorApp_TemporaryKey.pfx" -ErrorAction SilentlyContinue
 
-      - name: Find MSIX
+      - name: Find MSIX or .appx
         id: find
         shell: powershell
         run: |
           $msix = Get-ChildItem -Path ParkingSensorApp\AppPackages -Recurse -Filter "*.msix" | Select-Object -First 1
-          if (-not $msix) { $msix = Get-ChildItem -Path ParkingSensorApp\AppPackages -Recurse -Filter "*.appx" | Where-Object { $_.Name -notlike "*.appxrecipe" -and $_.FullName -notlike "*Dependencies*" } | Select-Object -First 1 }
+          if (-not $msix) {
+            $msix = Get-ChildItem -Path ParkingSensorApp\AppPackages -Recurse -Filter "*.appx" | Where-Object { $_.Name -notlike "*.appxrecipe" -and $_.FullName -notlike "*Dependencies*" } | Select-Object -First 1
+            # Rename to .msix for sideloading
+            $newPath = "$($msix.DirectoryName)\$($msix.BaseName).msix"
+            Copy-Item $msix.FullName $newPath -Force
+            $msix = Get-Item $newPath
+          }
           echo "path=$($msix.FullName)" >> $env:GITHUB_OUTPUT
 
       - name: Upload MSIX artifact

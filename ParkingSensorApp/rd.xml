@@ -1,0 +1,9 @@
+<Directives xmlns="http://schemas.microsoft.com/netfx/2013/01/dotnetnative">
+  <Application>
+    <Assembly Name="*" Dynamic="Required All" />
+    <Type Name="*" Dynamic="Required All" />
+    <TypeInstantiation Name="*" Dynamic="Required All" />
+    <MethodInstantiation Name="*" Dynamic="Required All" />
+    <Attribute Name="*" Dynamic="Required All" />
+  </Application>
+</Directives>

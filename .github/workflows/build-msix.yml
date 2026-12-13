@@ -45,12 +45,15 @@ jobs:
             -CertStoreLocation "Cert:\CurrentUser\My" `
             -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3','2.5.29.19={text}')
           $pwd = ConvertTo-SecureString -String "ci" -Force -AsPlainText
-          Export-PfxCertificate -Cert $cert -FilePath "$env:GITHUB_WORKSPACE\ParkingSensorApp_TemporaryKey.pfx" -Password $pwd
+          $dir = "$env:GITHUB_WORKSPACE"
+          if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force }
+          Export-PfxCertificate -Cert $cert -FilePath "$dir\ParkingSensorApp_TemporaryKey.pfx" -Password $pwd
 
       - name: Build and package
         shell: powershell
         run: |
-          & "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\MSBuild\Current\Bin\MSBuild.exe" ParkingSensorApp/ParkingSensorApp.csproj /t:Publish /p:Configuration=Release /p:Platform=AnyCPU /p:AppxBundle=Never /p:UapAppxPackageBuildMode=StoreUpload /p:AppxPackageDir=AppPackages/ /p:AppxPackageSigningEnabled=true /p:PackageCertificateKeyFile="$env:GITHUB_WORKSPACE\ParkingSensorApp_TemporaryKey.pfx" /p:PackageCertificatePassword=ci /p:UseUapTargeting=true /p:TargetPlatformIdentifier=UAP /p:TargetPlatformVersion=10.0.19041.0
+          $msbuild = "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\MSBuild\Current\Bin\MSBuild.exe"
+          & $msbuild ParkingSensorApp/ParkingSensorApp.csproj /t:Publish /p:Configuration=Release /p:Platform=AnyCPU /p:AppxBundle=Never /p:UapAppxPackageBuildMode=StoreUpload /p:AppxPackageDir=AppPackages/ /p:AppxPackageSigningEnabled=true /p:PackageCertificateKeyFile="$env:GITHUB_WORKSPACE\ParkingSensorApp_TemporaryKey.pfx" /p:PackageCertificatePassword=ci /p:UseUapTargeting=true /p:TargetPlatformIdentifier=UAP /p:TargetPlatformVersion=10.0.19041.0
 
       - name: Find MSIX
         id: find

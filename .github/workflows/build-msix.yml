@@ -14,6 +14,9 @@ jobs:
           choco install dotnet-5.0-sdk -y
 
 
+      - name: Install Windows 10 SDK
+        run: |
+          choco install windows-sdk-10.0.19041 -y
       - name: Verify .NET SDK
         run: dotnet --info
 

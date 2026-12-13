@@ -17,7 +17,7 @@ jobs:
         uses: microsoft/setup-msbuild@v3
 
       - name: NuGet restore
-        run: nuget restore ParkingSensorApp/ParkingSensorApp.csproj
+        run: nuget restore ParkingSensorApp/ParkingSensorApp.sln
 
       # ── Install UWP build tools ──────────────────────────────────────
       - name: Install Windows 10 SDK 19041 and UWP MSBuild tools

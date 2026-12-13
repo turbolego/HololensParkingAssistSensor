@@ -1,0 +1,8 @@
+bin/
+obj/
+*.user
+*.suo
+AppPackages/
+*.pfx
+*.pem
+ParkingSensorApp_1.0.2_x86.msix

@@ -40,9 +40,8 @@
     <UseDotNetNativeToolchain>true</UseDotNetNativeToolchain>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Microsoft.Windows.SDK.Contracts, Version=10.0.19041.1, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>packages\Microsoft.Windows.SDK.Contracts.10.0.19041.1\lib\uap10.0\Microsoft.Windows.SDK.Contracts.dll</HintPath>
-    </Reference>
+    <PackageReference Include="Microsoft.NETCore.UniversalWindowsPlatform" Version="5.4.7" />
+    <PackageReference Include="Microsoft.Windows.SDK.Contracts" Version="10.0.19041.1" />
   </ItemGroup>
   <ItemGroup>
     <AppxManifest Include="Package.appxmanifest">
@@ -63,13 +62,8 @@
     </Page>
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath)\Microsoft\WindowsXaml\v$(VisualStudioVersion)\Microsoft.Windows.UI.Xaml.CSharp.targets" />
-  <Import Project="$(MSBuildExtensionsPath)\Microsoft\WindowsXaml\v$(VisualStudioVersion)\Microsoft.Windows.UI.Xaml.targets" />
+  <Import Project="ms.fxcompile.targets" Condition="Exists('ms.fxcompile.targets')" />
   <PropertyGroup>
-    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">16.0</VisualStudioVersion>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">17.0</VisualStudioVersion>
   </PropertyGroup>
-  <Target Name="BeforeBuild">
-    <CreateProperty Value="$(PackageCertificateKeyFile)">
-      <Output TaskParameter="Value" PropertyName="PackageCertificateKeyFile" />
-    </CreateProperty>
-  </Target>
 </Project>

@@ -8,7 +8,19 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
-        <TextBlock x:Name="StatusText" Text="Initializing..." HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="24"/>
+    <Grid Background="#FF101820">
+        <Canvas x:Name="PointCloudCanvas" IsHitTestVisible="False">
+            <Path x:Name="PointCloudPath" Fill="#FFFF5438" IsHitTestVisible="False"/>
+        </Canvas>
+
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top" Margin="24">
+            <TextBlock Text="LIVE SPATIAL MAPPING" Foreground="White" HorizontalAlignment="Center" FontSize="24" FontWeight="SemiBold"/>
+            <TextBlock x:Name="PointCountText" Text="Waiting for mapped surfaces..." Foreground="White" HorizontalAlignment="Center" FontSize="16" Margin="0,6,0,0"/>
+        </StackPanel>
+
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="24">
+            <TextBlock x:Name="StatusText" Text="Initializing..." Foreground="White" HorizontalAlignment="Center" FontSize="24"/>
+            <TextBlock Text="Mapped surface points · visual approximation, not raw IR" Foreground="#FFE5E7EB" HorizontalAlignment="Center" FontSize="14" Margin="0,8,0,0"/>
+        </StackPanel>
     </Grid>
 </Page>

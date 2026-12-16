@@ -4,14 +4,14 @@ A lightweight UWP prototype for Microsoft HoloLens 1 that demonstrates a **parki
 
 ## Overview
 
-The app continuously observes the spatial surface mesh provided by the HoloLens 1 **SpatialSurfaceObserver**. For each updated mesh it computes a rough distance from the device to the mesh centroid. When an obstacle is detected within **0.5 m**, the UI updates with a warning message – a simple analogue to a car's parking sensor beep.
+The app observes the HoloLens 1 spatial surface mesh using **SpatialSurfaceObserver**, applies each mesh's `VertexPositionScale` before transforming its vertices, and measures the closest mapped triangle point inside a narrow forward-facing cone. The displayed distance is the median of the latest three valid measurements to reduce mesh-update jitter. A live, sampled point-cloud overlay remains available across the wider forward view. It reports the measured distance in metres and warns when a mapped surface is within **0.5 m**. The dots are projected mapped-surface vertices, not the actual infrared projector pattern or raw depth-camera output.
 
 ## Architecture
 
 ```mermaid
 flowchart TD
     A[HoloLens 1] -->|SpatialSurfaceObserver| B[SensorService]
-    B -->|Distance Estimate| C[MainPage]
+    B -->|Nearest mapped surface distance| C[MainPage]
     C -->|UI Update| D[User]
 ```
 
@@ -24,9 +24,9 @@ HololensParkingAssistSensor/
 │  │  ├─ build-msix.yml          # Build and package workflow
 │  │  └─ unit-tests.yml         # Unit tests workflow
 ├─ ParkingSensorApp/
-│  ├─ ParkingSensorApp.csproj    # UWP project file targeting 10.0.17763 (HoloLens 1)
+│  ├─ ParkingSensorApp.csproj    # UWP project file targeting HoloLens 1
 │  ├─ App.xaml.cs                # App entry point
-│  ├─ MainPage.xaml              # Simple UI with a TextBlock
+│  ├─ MainPage.xaml              # Distance status and mapped-point visualization
 │  ├─ MainPage.xaml.cs           # Starts SensorService
 │  ├─ SensorService.cs           # Core logic using SpatialSurfaceObserver
 │  └─ SensorServiceTests.cs      # Unit tests for SensorService
@@ -39,6 +39,10 @@ HololensParkingAssistSensor/
 2. Set the target device to **Remote Machine** and connect to your HoloLens 1.
 3. Build and deploy – the app will launch automatically and start reporting distance updates.
 
+## Diagnostics
+
+The app writes UTF-8 diagnostic logs to `ApplicationData.Current.LocalCacheFolder\Logs` in its package-local app data. On the emulator, find the `ParkingSensorApp-YYYY-MM-DD.log` file under the app's package folder in the user profile's `AppData\Local\Packages` directory. The log records startup and suspension, spatial-mapping progress and errors, and unhandled managed exceptions.
+
 ## Unit Tests
 
 The project includes unit tests for the SensorService class. To run tests:
@@ -49,7 +53,6 @@ The project includes unit tests for the SensorService class. To run tests:
 
 ## Future Work
 
-- Replace the centroid-based distance estimate with a **ray-cast** against the mesh for more accurate proximity.
 - Add audio feedback (e.g., a beep that varies with distance).
 - Integrate **Research Mode** C++ APIs for raw depth frames if higher fidelity is required.
 

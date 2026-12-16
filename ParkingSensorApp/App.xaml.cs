@@ -1,3 +1,5 @@
+using System;
+using System.Threading.Tasks;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 
@@ -7,12 +9,17 @@ namespace ParkingSensorApp
     {
         public App()
         {
+            AppLogger.Initialize();
+            AppLogger.Info("Lifecycle", "Application constructor started.");
+            this.UnhandledException += OnUnhandledException;
+            TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
             this.InitializeComponent();
             this.Suspending += OnSuspending;
         }
 
         protected override void OnLaunched(Windows.ApplicationModel.Activation.LaunchActivatedEventArgs e)
         {
+            AppLogger.Info("Lifecycle", $"OnLaunched started. Prelaunch={e.PrelaunchActivated}.");
             Frame rootFrame = Window.Current.Content as Frame;
             if (rootFrame == null)
             {
@@ -27,11 +34,22 @@ namespace ParkingSensorApp
                 }
                 Window.Current.Activate();
             }
+            AppLogger.Info("Lifecycle", $"OnLaunched completed. Page={rootFrame.Content?.GetType().Name ?? "none"}");
         }
 
         private void OnSuspending(object sender, Windows.ApplicationModel.SuspendingEventArgs e)
         {
-            // TODO: Save application state
+            AppLogger.Info("Lifecycle", "Application suspending.");
+        }
+
+        private void OnUnhandledException(object sender, Windows.UI.Xaml.UnhandledExceptionEventArgs e)
+        {
+            AppLogger.Critical("UnhandledException", "An unhandled XAML application exception occurred.", e.Exception);
+        }
+
+        private void OnUnobservedTaskException(object sender, UnobservedTaskExceptionEventArgs e)
+        {
+            AppLogger.Error("UnobservedTaskException", "An unobserved task exception occurred.", e.Exception);
         }
     }
 }
